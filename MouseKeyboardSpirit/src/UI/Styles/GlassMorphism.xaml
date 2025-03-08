@@ -1,0 +1,148 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!-- 玻璃窗口样式 -->
+    <Style x:Key="GlassWindow" TargetType="Window">
+        <Setter Property="Background" Value="#CC1E1E1E"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Effect="{StaticResource GlassEffect}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 标题栏 -->
+                            <Border x:Name="PART_TitleBar" Grid.Row="0" Height="32"
+                                    Background="#4CFFFFFF" MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown">
+                                <Grid>
+                                    <TextBlock Text="{TemplateBinding Title}" VerticalAlignment="Center"
+                                             Margin="10,0" Foreground="#FFFFFF"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="PART_MinButton" Style="{StaticResource WindowButton}"
+                                                Click="OnMinButtonClick">
+                                            <Path Data="M 0,0 L 10,0" Stroke="#FFFFFF" StrokeThickness="1"/>
+                                        </Button>
+                                        <Button x:Name="PART_MaxButton" Style="{StaticResource WindowButton}"
+                                                Click="OnMaxButtonClick">
+                                            <Path Data="M 0,0 L 10,0 L 10,10 L 0,10 Z" Stroke="#FFFFFF" 
+                                                  StrokeThickness="1" Fill="Transparent"/>
+                                        </Button>
+                                        <Button x:Name="PART_CloseButton" Style="{StaticResource WindowButton}"
+                                                Click="OnCloseButtonClick">
+                                            <Path Data="M 0,0 L 10,10 M 0,10 L 10,0" Stroke="#FFFFFF" 
+                                                  StrokeThickness="1"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- 内容区域 -->
+                            <ContentPresenter Grid.Row="1"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 玻璃面板样式 -->
+    <Style x:Key="GlassPanel" TargetType="Border">
+        <Setter Property="Background" Value="#261E1E1E"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="Effect" Value="{StaticResource GlassEffect}"/>
+    </Style>
+
+    <!-- 玻璃工具栏样式 -->
+    <Style x:Key="GlassToolBar" TargetType="ToolBar">
+        <Setter Property="Background" Value="#261E1E1E"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Effect" Value="{StaticResource GlassEffect}"/>
+    </Style>
+
+    <!-- 玻璃状态栏样式 -->
+    <Style x:Key="GlassStatusBar" TargetType="StatusBar">
+        <Setter Property="Background" Value="#261E1E1E"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Effect" Value="{StaticResource GlassEffect}"/>
+    </Style>
+
+    <!-- 玻璃ListView样式 -->
+    <Style x:Key="GlassListView" TargetType="ListView">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Effect" Value="{StaticResource GlassEffect}"/>
+    </Style>
+
+    <!-- 玻璃标题文本样式 -->
+    <Style x:Key="GlassHeaderText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="10" Color="#FFFFFF" Opacity="0.5"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 玻璃Expander样式 -->
+    <Style x:Key="GlassExpander" TargetType="Expander">
+        <Setter Property="Background" Value="#261E1E1E"/>
+        <Setter Property="BorderBrush" Value="#3FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Effect" Value="{StaticResource GlassEffect}"/>
+    </Style>
+
+    <!-- 玻璃Expander标题样式 -->
+    <Style x:Key="GlassExpanderHeader" TargetType="ToggleButton">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="#4CFFFFFF" Padding="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="arrow" Data="M 0,0 L 4,4 L 8,0"
+                                  Stroke="#FFFFFF" StrokeThickness="2"
+                                  VerticalAlignment="Center" Margin="5,0"/>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" CenterX="4" CenterY="2"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 玻璃效果 -->
+    <Effect x:Key="GlassEffect">
+        <BlurEffect Radius="10"/>
+    </Effect>
+
+</ResourceDictionary>

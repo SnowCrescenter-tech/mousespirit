@@ -1,0 +1,226 @@
+﻿﻿﻿﻿<Window x:Class="MouseKeyboardSpirit.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:MouseKeyboardSpirit"
+        mc:Ignorable="d"
+        Title="鼠标按键精灵" Height="600" Width="800"
+        WindowStartupLocation="CenterScreen"
+        Style="{StaticResource GlassWindow}"
+        AllowDrop="True"
+        Drop="OnScriptDrop">
+    
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Styles/Colors.xaml"/>
+                <ResourceDictionary Source="../Styles/GlassMorphism.xaml"/>
+                <ResourceDictionary Source="../Styles/Buttons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏 -->
+        <ToolBar Grid.Row="0" Style="{StaticResource GlassToolBar}">
+            <!-- 文件操作 -->
+            <Button x:Name="btnNew" Click="CreateNewScript" Style="{StaticResource ToolBarButton}"
+                    ToolTip="新建脚本 (Ctrl+N)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/new.png" Width="16" Height="16"/>
+                    <TextBlock Text="新建" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnOpen" Click="OpenScript" Style="{StaticResource ToolBarButton}"
+                    ToolTip="打开脚本 (Ctrl+O)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/open.png" Width="16" Height="16"/>
+                    <TextBlock Text="打开" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnSave" Click="SaveCurrentScript" Style="{StaticResource ToolBarButton}"
+                    ToolTip="保存脚本 (Ctrl+S)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/save.png" Width="16" Height="16"/>
+                    <TextBlock Text="保存" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator/>
+
+            <!-- 录制和回放 -->
+            <Button x:Name="btnRecord" Click="OnRecordClick" Style="{StaticResource ToolBarButton}"
+                    ToolTip="开始录制 (F7)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/record.png" Width="16" Height="16"/>
+                    <TextBlock Text="录制" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnStop" Click="OnStopClick" Style="{StaticResource ToolBarButton}"
+                    ToolTip="停止 (F8)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/stop.png" Width="16" Height="16"/>
+                    <TextBlock Text="停止" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator/>
+            <Button x:Name="btnPlay" Click="OnPlayClick" Style="{StaticResource ToolBarButton}"
+                    ToolTip="开始回放 (F9)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/play.png" Width="16" Height="16"/>
+                    <TextBlock Text="回放" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnPause" Click="OnPauseClick" Style="{StaticResource ToolBarButton}"
+                    ToolTip="暂停回放 (F11)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/pause.png" Width="16" Height="16"/>
+                    <TextBlock Text="暂停" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator/>
+
+            <!-- 设置 -->
+            <Button x:Name="btnSettings" Click="OnSettingsClick" Style="{StaticResource ToolBarButton}"
+                    ToolTip="设置">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/Icons/settings.png" Width="16" Height="16"/>
+                    <TextBlock Text="设置" Margin="3,0,0,0"/>
+                </StackPanel>
+            </Button>
+        </ToolBar>
+
+        <!-- 主要内容区域 -->
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 脚本列表 -->
+            <Border Grid.Column="0" Style="{StaticResource GlassPanel}" Margin="0,0,5,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="5">
+                    <TextBlock Text="脚本列表" Style="{StaticResource GlassHeaderText}"/>
+                        <TextBox x:Name="txtSearch" Margin="0,5,0,0" 
+                                 TextChanged="OnScriptSearchTextChanged"
+                                 md:HintAssist.Hint="搜索脚本..."/>
+                    </StackPanel>
+                    <ListView x:Name="lstScripts" SelectionChanged="OnScriptSelectionChanged"
+                             Style="{StaticResource GlassListView}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Description}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding LastExecutionTime, StringFormat={}最后执行: {0:MM-dd HH:mm}}"
+                                             Foreground="#666" FontSize="11" Margin="10,0,0,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </DockPanel>
+            </Border>
+
+            <!-- 脚本详情 -->
+            <Border Grid.Column="1" Style="{StaticResource GlassPanel}" Margin="5,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 脚本信息和设置 -->
+                    <Expander Header="脚本设置" IsExpanded="True" 
+                             Style="{StaticResource GlassExpander}"
+                             HeaderStyle="{StaticResource GlassExpanderHeader}">
+                        <Grid Margin="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="播放速度:" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="1" Margin="5,0,10,0"
+                                    SelectedValue="{Binding Settings.PlaybackSpeed}">
+                                <ComboBoxItem Content="0.5x" Tag="0.5"/>
+                                <ComboBoxItem Content="1.0x" Tag="1.0"/>
+                                <ComboBoxItem Content="1.5x" Tag="1.5"/>
+                                <ComboBoxItem Content="2.0x" Tag="2.0"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="2" Text="循环次数:" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="3" Margin="5,0,0,0"
+                                    SelectedValue="{Binding Settings.LoopCount}">
+                                <ComboBoxItem Content="1次" Tag="1"/>
+                                <ComboBoxItem Content="5次" Tag="5"/>
+                                <ComboBoxItem Content="10次" Tag="10"/>
+                                <ComboBoxItem Content="无限循环" Tag="-1"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Text="随机化设置:" VerticalAlignment="Center" Margin="0,10,0,0"/>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="5,10,0,0">
+                                <CheckBox Content="随机点击位置" 
+                                        IsChecked="{Binding Settings.RandomizationSettings.EnablePositionRandomization}"/>
+                                <CheckBox Content="随机延迟时间" Margin="0,5,0,0"
+                                        IsChecked="{Binding Settings.RandomizationSettings.EnableDelayRandomization}"/>
+                                <CheckBox Content="平滑移动轨迹" Margin="0,5,0,0"
+                                        IsChecked="{Binding Settings.RandomizationSettings.EnableMovementRandomization}"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="2" Text="脚本描述:" VerticalAlignment="Top" Margin="0,10,0,0"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Margin="5,10,0,0"
+                                    Text="{Binding Description}" Height="60" TextWrapping="Wrap"
+                                    VerticalAlignment="Top"/>
+                        </Grid>
+                    </Expander>
+
+                    <!-- 事件列表 -->
+                    <ListView x:Name="lstEvents" Grid.Row="1">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="类型" Width="80"
+                                              DisplayMemberBinding="{Binding Type}"/>
+                                <GridViewColumn Header="描述" Width="250"
+                                              DisplayMemberBinding="{Binding Description}"/>
+                                <GridViewColumn Header="延迟(ms)" Width="80"
+                                              DisplayMemberBinding="{Binding Delay}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <StatusBar Grid.Row="2" Style="{StaticResource GlassStatusBar}">
+            <StatusBarItem>
+                <TextBlock x:Name="txtStatus" Text="就绪"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="txtRecordTime"/>
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock x:Name="txtPlaybackInfo"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
